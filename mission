@@ -1,0 +1,49 @@
+#!/bin/bash
+
+set -e
+
+BASE=~/fprime-workspace/fprime-3.1.0
+cd $BASE
+
+CMD=$1
+
+case "$CMD" in
+
+  save)
+    echo "🛰 NASA SNAPSHOT START"
+
+    git add .
+    git commit -m "mission snapshot $(date +%Y%m%d-%H%M)" || true
+    git push origin stage9-clean || true
+
+    echo "✔ Mission saved"
+    ;;
+
+  restore)
+    echo "🛠 RESTORE FROM GIT"
+
+    git fetch origin
+    git reset --hard origin/stage9-clean
+
+    echo "✔ Restored to last mission state"
+    ;;
+
+  reset)
+    echo "⚠ FULL CLEAN RESET"
+
+    git reset --hard
+    git clean -fd
+
+    echo "✔ Local workspace reset"
+    ;;
+
+  status)
+    git status
+    git branch
+    git remote -v
+    ;;
+
+  *)
+    echo "Usage: ./mission {save|restore|reset|status}"
+    ;;
+esac
