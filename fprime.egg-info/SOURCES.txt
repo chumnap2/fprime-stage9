@@ -1,0 +1,9 @@
+LICENSE.txt
+NOTICE.txt
+README.md
+setup.py
+fprime.egg-info/PKG-INFO
+fprime.egg-info/SOURCES.txt
+fprime.egg-info/dependency_links.txt
+fprime.egg-info/requires.txt
+fprime.egg-info/top_level.txt
