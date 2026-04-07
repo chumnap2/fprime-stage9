@@ -1218,7 +1218,12 @@ namespace Ref {
       if (state.hostName != nullptr && state.portNumber != 0) {
           Os::TaskString name("ReceiveTask");
           // Uplink is configured for receive so a socket task is started
+          //comm.configure(state.hostName, state.portNumber);
+          state.hostName = "127.0.0.1";
+          state.portNumber = 5555;
+
           comm.configure(state.hostName, state.portNumber);
+
           comm.startSocketTask(
               name,
               ConfigConstants::comm::PRIORITY,

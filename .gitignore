@@ -82,3 +82,6 @@ depend
 
 /.idea/
 /venv/
+build-fprime-automatic-native/
+build-artifacts/
+stage9_server/
