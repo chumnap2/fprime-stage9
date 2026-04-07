@@ -224,18 +224,7 @@ module Ref {
 
   @ Communications driver. May be swapped with other comm drivers like UART
   @ Note: Here we have TCP reliable uplink and UDP (low latency) downlink
-  instance comm: Drv.ByteStreamDriverModel base id 0x4000 \
-    type "Drv::TcpClient" \
-    at "../../Drv/TcpClient/TcpClient.hpp" \
-  {
-
-    phase Fpp.ToCpp.Phases.configConstants """
-    enum {
-      PRIORITY = 100,
-      STACK_SIZE = Default::stackSize
-    };
     """
-
     phase Fpp.ToCpp.Phases.startTasks """
     // Initialize socket server if and only if there is a valid specification
     if (state.hostName != nullptr && state.portNumber != 0) {
@@ -346,3 +335,34 @@ module Ref {
   instance systemResources: Svc.SystemResources base id 0x4B00
 
 }
+  instance comm: Drv.ByteStreamDriverModel base id 0x4000 \
+    type "Drv::ByteStreamDriverModel"
+  {
+
+    phase Fpp.ToCpp.Phases.configConstants """
+    enum {
+      PRIORITY = 100,
+      STACK_SIZE = Default::stackSize
+    };
+    """
+
+    phase Fpp.ToCpp.Phases.startTasks """
+    // Initialize socket server if and only if there is a valid specification
+    if (state.hostName != nullptr && state.portNumber != 0) {
+        Os::TaskString name("ReceiveTask");
+        comm.configure(state.hostName, state.portNumber);
+        comm.startSocketTask(
+            name,
+            true,
+            PRIORITY,
+            STACK_SIZE
+        );
+    }
+    """
+
+    phase Fpp.ToCpp.Phases.freeThreads """
+    comm.stopSocketTask();
+    (void) comm.joinSocketTask(nullptr);
+    """
+
+  }
